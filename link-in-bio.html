@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-lang="zh-Hans">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>苍蓊・流域</title>
+<meta name="description" content="流域・美好点滴">
+<meta name="theme-color" content="#930531">
+<link rel="preconnect" href="https://fonts.loli.net" crossorigin>
+<link href="https://fonts.loli.net/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=EB+Garamond:ital,wght@0,400;0,500;1,400;1,500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --c1: #930531;
+  --c2: #990531;
+  --c3: #CC5311;
+  --bg: #090103;
+  --card-bg: rgba(16,2,6,0.80);
+  --card-border: rgba(147,5,49,0.22);
+  --card-border-h: rgba(204,83,17,0.54);
+  --text: #f2e2d8;
+  --text-muted: #9a6e6e;
+  --text-dim: #503030;
+  --shimmer: rgba(240,175,105,0.11);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --green: #7ecfa0;
+  --shadow-h: 0 8px 42px rgba(147,5,49,0.24), 0 2px 12px rgba(204,83,17,0.14);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);color:var(--text);
+  font-family:'Noto Serif SC','Source Han Serif SC','STSong',serif;
+  min-height:100vh;overflow-x:hidden;
+}
+
+/* ── Background layers ── */
+.bg-layer{position:fixed;inset:0;z-index:0;pointer-events:none}
+.bg-grad{
+  background:
+    radial-gradient(ellipse 70% 50% at 10% 0%,  rgba(147,5,49,.22) 0%,transparent 65%),
+    radial-gradient(ellipse 50% 40% at 90% 90%, rgba(204,83,17,.12) 0%,transparent 65%),
+    radial-gradient(ellipse 90% 35% at 50% 100%,rgba(100,2,25,.18) 0%,transparent 60%),
+    radial-gradient(ellipse 40% 55% at 50% 45%, rgba(147,5,49,.05) 0%,transparent 80%);
+}
+.bg-noise{
+  opacity:.3;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 250 250'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.7' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.058'/%3E%3C/svg%3E");
+}
+.bg-stream{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='800' height='500'%3E%3Cpath d='M0 120 Q200 90 400 130 T800 110' stroke='rgba(147,5,49,0.05)' fill='none' stroke-width='1'/%3E%3Cpath d='M0 250 Q200 220 400 260 T800 240' stroke='rgba(147,5,49,0.04)' fill='none' stroke-width='1'/%3E%3Cpath d='M0 380 Q200 350 400 390 T800 370' stroke='rgba(204,83,17,0.038)' fill='none' stroke-width='1'/%3E%3C/svg%3E");
+  background-repeat:repeat-y;background-size:100% 500px;
+}
+
+/* ── Wrap ── */
+.wrap{max-width:648px;margin:0 auto;padding:0 15px 72px;position:relative;z-index:1}
+
+/* ── Top nav ── */
+.lang-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:15px 0 0}
+.lang-actions{display:flex;justify-content:flex-end;gap:5px}
+.museum-home{
+  width:32px;height:32px;border-radius:50%;
+  display:inline-flex;align-items:center;justify-content:center;
+  color:var(--c3);border:1px solid rgba(147,5,49,.24);
+  background:rgba(6,2,4,.34);text-decoration:none;
+  transition:all .22s;flex-shrink:0;
+}
+.museum-home:hover{border-color:rgba(204,83,17,.55);color:#D6B56D;background:rgba(204,83,17,.08)}
+.museum-home svg{width:16px;height:16px}
+.lang-btn{
+  background:none;border:1px solid rgba(147,5,49,.18);color:var(--text-dim);
+  padding:3px 12px;border-radius:20px;font-size:11px;cursor:pointer;
+  font-family:inherit;letter-spacing:.07em;transition:all .22s;
+}
+.lang-btn:hover{border-color:rgba(204,83,17,.35);color:var(--text-muted)}
+.lang-btn.active{border-color:var(--c3);color:var(--c3);background:rgba(204,83,17,.07)}
+
+/* ── Profile ── */
+.profile{text-align:center;padding:38px 0 30px}
+
+/* Seedling avatar */
+.avatar-orbit{
+  width:96px;height:96px;border-radius:50%;margin:0 auto 20px;
+  position:relative;display:flex;align-items:center;justify-content:center;
+}
+.avatar-orbit::before{
+  content:'';position:absolute;inset:0;border-radius:50%;
+  background:conic-gradient(
+    rgba(147,5,49,0) 0deg,
+    rgba(204,83,17,.95) 55deg,
+    rgba(147,5,49,.55) 125deg,
+    rgba(153,5,49,.08) 200deg,
+    rgba(126,207,160,.65) 275deg,
+    rgba(204,83,17,.95) 360deg
+  );
+  animation:orbitSpin 7s linear infinite;padding:2.5px;
+}
+@keyframes orbitSpin{to{transform:rotate(360deg)}}
+.avatar-core{
+  width:calc(100% - 5px);height:calc(100% - 5px);border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#200609 0%,#090103 68%);
+  display:flex;align-items:center;justify-content:center;
+  position:relative;z-index:1;color:#D6B56D;
+  box-shadow:0 0 28px rgba(214,181,109,.1) inset,0 0 0 1px rgba(214,181,109,.08);
+}
+.seedling-svg{
+  filter:drop-shadow(0 0 6px rgba(214,181,109,.42))
+         drop-shadow(0 0 18px rgba(214,181,109,.16));
+}
+
+.profile-name{
+  font-size:22px;font-weight:600;letter-spacing:.2em;color:var(--text);line-height:1;
+}
+.profile-ornament{
+  display:flex;align-items:center;justify-content:center;
+  gap:10px;margin:13px 0 10px;
+}
+.profile-ornament::before,.profile-ornament::after{
+  content:'';width:44px;height:1px;
+}
+.profile-ornament::before{background:linear-gradient(90deg,transparent,rgba(204,83,17,.55))}
+.profile-ornament::after {background:linear-gradient(270deg,transparent,rgba(204,83,17,.55))}
+.ornament-gem{
+  width:5px;height:5px;background:var(--c3);
+  transform:rotate(45deg);opacity:.7;flex-shrink:0;
+}
+.profile-sub{
+  font-size:11.5px;color:var(--text-muted);letter-spacing:.24em;
+  font-family:'EB Garamond',serif;font-style:italic;
+}
+
+/* ── Tabs ── */
+.tabs{
+  display:flex;border-bottom:1px solid rgba(147,5,49,.14);
+  margin-bottom:22px;position:sticky;top:0;z-index:10;
+  background:rgba(9,1,3,.94);backdrop-filter:blur(20px) saturate(1.5);
+  padding:6px 0 0;
+}
+.tab-btn{
+  flex:1;background:none;border:none;color:var(--text-dim);
+  padding:10px 3px 12px;font-size:12.5px;font-family:inherit;
+  cursor:pointer;position:relative;transition:color .28s;letter-spacing:.07em;
+}
+.tab-btn::after{
+  content:'';position:absolute;bottom:-1px;left:50%;right:50%;height:2px;
+  background:linear-gradient(90deg,var(--c1),var(--c3));
+  transition:left .32s cubic-bezier(.4,0,.2,1),right .32s cubic-bezier(.4,0,.2,1);
+  border-radius:2px 2px 0 0;box-shadow:0 0 8px rgba(204,83,17,.6);
+}
+.tab-btn.active{color:var(--c3);text-shadow:0 0 20px rgba(204,83,17,.38)}
+.tab-btn.active::after{left:5%;right:5%}
+.tab-btn:hover:not(.active){color:#b08080}
+
+/* ── Sections ── */
+.section{display:none}
+.section.active{display:block;animation:fadeUp .3s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+
+/* ── Group label ── */
+.group-label{
+  display:flex;align-items:center;gap:10px;
+  font-size:9.5px;letter-spacing:.35em;color:var(--text-dim);
+  font-family:'EB Garamond',serif;text-transform:uppercase;
+  margin:20px 0 10px;
+}
+.group-label::before{
+  content:'';flex:1;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(147,5,49,.22));
+}
+.group-label::after{
+  content:'';flex:3;height:1px;
+  background:linear-gradient(90deg,rgba(147,5,49,.22),transparent);
+}
+
+/* ── Link card ── */
+.lcard{
+  display:flex;align-items:center;gap:13px;
+  padding:13px 18px 13px 20px;margin-bottom:9px;
+  background:var(--card-bg);
+  border:1px solid var(--card-border);border-radius:var(--radius);
+  text-decoration:none;color:var(--text);
+  position:relative;overflow:hidden;backdrop-filter:blur(12px);
+  box-shadow:inset 0 1px 0 rgba(255,210,180,.042),0 2px 8px rgba(0,0,0,.22);
+  transition:border-color .28s,box-shadow .28s,transform .2s;
+}
+/* Shimmer sweep */
+.lcard::before{
+  content:'';position:absolute;top:0;left:-90%;width:58%;height:100%;
+  background:linear-gradient(105deg,transparent,var(--shimmer),rgba(255,195,120,.06),transparent);
+  transform:skewX(-20deg);transition:left .62s ease;pointer-events:none;
+}
+.lcard:hover::before{left:140%}
+/* Left accent bar */
+.lcard::after{
+  content:'';position:absolute;left:0;top:18%;bottom:18%;width:0;
+  background:linear-gradient(to bottom,var(--c3),var(--c1));
+  border-radius:0 3px 3px 0;transition:width .24s ease;
+}
+.lcard:hover{
+  border-color:var(--card-border-h);
+  box-shadow:var(--shadow-h),inset 0 1px 0 rgba(255,210,180,.06);
+  transform:translateY(-2px);
+}
+.lcard:hover::after{width:3px}
+.lcard:active{transform:translateY(0)}
+
+.lcard-icon{
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:700;letter-spacing:-.02em;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 2px 8px rgba(0,0,0,.25);
+}
+.lcard-icon svg{width:22px;height:22px;stroke:currentColor}
+.lcard-info{flex:1;min-width:0}
+.lcard-platform{
+  font-size:10.5px;color:var(--text-muted);letter-spacing:.07em;margin-bottom:3px;
+  font-family:'EB Garamond',serif;
+}
+.lcard-name{
+  font-size:14.5px;font-weight:500;letter-spacing:.03em;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.lcard-arrow{
+  color:var(--text-dim);font-size:17px;line-height:1;
+  transition:transform .22s,color .22s;flex-shrink:0;
+  font-family:'EB Garamond',serif;
+}
+.lcard:hover .lcard-arrow{transform:translateX(5px);color:var(--c3)}
+
+/* ── Platform colors ── */
+.ic-wb {background:rgba(230,22,45,.11);color:#e6162d}
+.ic-dy {background:rgba(5,5,20,.5);color:#69C9D0;border:1px solid rgba(105,201,208,.16)}
+.ic-xhs{background:rgba(255,43,43,.09);color:#ff3b3b}
+.ic-bi {background:rgba(0,160,220,.09);color:#00a8e8}
+.ic-sh {background:rgba(255,100,0,.09);color:#ff6a00}
+.ic-qq {background:rgba(18,183,245,.09);color:#12b7f5}
+.ic-wy {background:rgba(196,32,32,.13);color:#d42020}
+.ic-sp {background:rgba(29,185,84,.09);color:#1db954}
+.ic-fb {background:rgba(24,119,242,.09);color:#1877f2}
+.ic-em {background:rgba(204,83,17,.10);color:var(--c3)}
+.ic-vd {background:rgba(50,140,80,.13);color:#60c488}
+.ic-st {background:rgba(147,5,49,.13);color:#d87050}
+
+/* ── Expand card ── */
+.ecard{
+  background:var(--card-bg);border:1px solid var(--card-border);
+  border-radius:var(--radius);margin-bottom:10px;
+  overflow:hidden;backdrop-filter:blur(12px);
+  box-shadow:inset 0 1px 0 rgba(255,210,180,.04),0 2px 8px rgba(0,0,0,.2);
+  position:relative;transition:border-color .3s,box-shadow .3s;
+}
+.ecard.open{
+  border-color:rgba(204,83,17,.36);
+  box-shadow:inset 0 1px 0 rgba(255,210,180,.05),0 4px 28px rgba(147,5,49,.16);
+}
+/* Left ember bar when open */
+.ecard::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:0;z-index:2;
+  background:linear-gradient(to bottom,var(--c3),var(--c1));
+  border-radius:0 3px 3px 0;transition:width .3s ease;pointer-events:none;
+}
+.ecard.open::before{width:3px}
+
+.ecard-header{
+  display:flex;align-items:center;gap:13px;
+  padding:15px 18px;cursor:pointer;user-select:none;
+  position:relative;overflow:hidden;
+}
+.ecard-header::after{
+  content:'';position:absolute;top:0;left:-90%;width:58%;height:100%;
+  background:linear-gradient(105deg,transparent,var(--shimmer),transparent);
+  transform:skewX(-20deg);transition:left .62s ease;pointer-events:none;
+}
+.ecard-header:hover::after{left:140%}
+
+.ecard-icon{
+  width:44px;height:44px;border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.09),0 2px 8px rgba(0,0,0,.25);
+}
+.ecard-icon svg{width:22px;height:22px;stroke:currentColor}
+.ecard-text{flex:1}
+.ecard-title{font-size:14.5px;font-weight:500;letter-spacing:.06em}
+.ecard-tag{
+  font-size:11px;color:var(--text-muted);margin-top:3px;
+  font-family:'EB Garamond',serif;font-style:italic;
+}
+.ecard-chevron{
+  width:22px;height:22px;border-radius:50%;
+  border:1px solid rgba(147,5,49,.28);color:var(--text-dim);
+  display:flex;align-items:center;justify-content:center;
+  font-size:11px;flex-shrink:0;
+  transition:transform .32s cubic-bezier(.4,0,.2,1),border-color .28s,color .28s;
+}
+.ecard.open .ecard-chevron{
+  transform:rotate(180deg);
+  border-color:rgba(204,83,17,.5);color:var(--c3);
+}
+
+.ecard-body{max-height:0;overflow:hidden;transition:max-height .44s cubic-bezier(.4,0,.2,1)}
+.ecard.open .ecard-body{max-height:3000px}
+
+.ecard-content{padding:0 18px 18px}
+.ecard-desc{
+  font-size:12.5px;color:var(--text-muted);line-height:1.9;
+  padding:13px 0;margin-bottom:10px;
+  border-top:1px solid rgba(147,5,49,.1);
+  border-bottom:1px solid rgba(147,5,49,.1);
+}
+
+/* ── Sub-card ── */
+.scard{
+  background:rgba(255,255,255,.022);
+  border:1px solid rgba(147,5,49,.1);
+  border-left:2px solid transparent;
+  border-radius:var(--radius-sm);padding:13px 14px;margin-top:8px;
+  transition:border-left-color .22s,background .22s;
+}
+.scard:hover{background:rgba(255,255,255,.034);border-left-color:rgba(204,83,17,.45)}
+.scard-title{font-size:13.5px;font-weight:500;letter-spacing:.03em;margin-bottom:4px}
+.scard-sub{
+  font-size:11.5px;color:var(--c3);opacity:.75;margin-bottom:6px;
+  font-style:italic;font-family:'EB Garamond',serif;letter-spacing:.04em;
+}
+.scard-body{font-size:12px;color:var(--text-muted);line-height:1.85}
+.scard-link{
+  display:inline-flex;align-items:center;gap:5px;
+  color:var(--c3);font-size:11.5px;text-decoration:none;
+  margin-top:10px;border:1px solid rgba(204,83,17,.26);
+  padding:3px 12px;border-radius:20px;
+  transition:background .2s,border-color .2s,color .2s;
+  letter-spacing:.05em;font-family:'EB Garamond',serif;
+}
+.scard-link:hover{background:rgba(204,83,17,.11);border-color:rgba(204,83,17,.52);color:#e07040}
+
+/* ── Nested groups ── */
+.subgroup{
+  margin-top:9px;border:1px solid rgba(147,5,49,.13);
+  border-radius:var(--radius-sm);background:rgba(255,255,255,.018);
+  overflow:hidden;
+}
+.subgroup[open]{border-color:rgba(204,83,17,.28);background:rgba(255,255,255,.025)}
+.subgroup-summary{
+  list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;
+  padding:12px 13px;user-select:none;
+}
+.subgroup-summary::-webkit-details-marker{display:none}
+.subgroup-title{flex:1;font-size:13.2px;font-weight:500;letter-spacing:.04em;color:var(--text)}
+.subgroup-sub{
+  display:block;font-size:11.5px;color:var(--text-muted);font-family:'EB Garamond',serif;
+  font-style:italic;margin-top:3px;letter-spacing:.04em;
+}
+.subgroup-chevron{
+  width:20px;height:20px;border-radius:50%;flex-shrink:0;
+  border:1px solid rgba(147,5,49,.28);color:var(--text-dim);
+  display:flex;align-items:center;justify-content:center;font-size:10px;
+  transition:transform .25s,border-color .25s,color .25s;
+}
+.subgroup[open] > .subgroup-summary .subgroup-chevron{transform:rotate(180deg);border-color:rgba(204,83,17,.45);color:var(--c3)}
+.subgroup-body{padding:0 12px 12px}
+.subgroup-body .scard{margin-top:8px}
+.subgroup-body .subgroup{background:rgba(255,255,255,.014);border-color:rgba(147,5,49,.1)}
+
+/* WIP */
+.wip-msg{
+  text-align:center;padding:26px 0;
+  color:var(--text-dim);font-size:12.5px;
+  letter-spacing:.14em;font-style:italic;font-family:'EB Garamond',serif;
+  border-top:1px solid rgba(147,5,49,.08);
+}
+
+/* ── Footer ── */
+.footer{text-align:center;padding:28px 0 0;font-size:10.5px;color:var(--text-dim);letter-spacing:.16em}
+.footer-ornament{
+  display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:12px;
+}
+.footer-ornament::before{content:'';width:32px;height:1px;background:linear-gradient(90deg,transparent,rgba(147,5,49,.38))}
+.footer-ornament::after {content:'';width:32px;height:1px;background:linear-gradient(270deg,transparent,rgba(147,5,49,.38))}
+.footer-gem{width:4px;height:4px;background:var(--c1);transform:rotate(45deg);opacity:.5}
+
+@media(max-width:380px){
+  .tab-btn{font-size:11px;padding:8px 2px 10px}
+  .lcard-name{font-size:13.5px}
+  .avatar-orbit{width:84px;height:84px}
+}
+</style>
+</head>
+
+<body>
+<div class="bg-layer bg-grad"></div>
+<div class="bg-layer bg-noise"></div>
+<div class="bg-layer bg-stream"></div>
+
+<div class="wrap">
+
+  <div class="lang-bar">
+    <a class="museum-home" href="index.html" aria-label="返回博物馆首页" title="返回博物馆首页">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M10 18v-7"/>
+        <path d="M11.12 2.198a2 2 0 0 1 1.76.006l7.866 3.847c.476.233.31.949-.22.949H3.474c-.53 0-.695-.716-.22-.949z"/>
+        <path d="M14 18v-7"/>
+        <path d="M18 18v-7"/>
+        <path d="M3 21h18"/>
+        <path d="M6 18v-7"/>
+      </svg>
+    </a>
+    <div class="lang-actions">
+      <button class="lang-btn active" data-lang="zh-Hans" onclick="setLang('zh-Hans')">简体</button>
+      <button class="lang-btn" data-lang="zh-Hant" onclick="setLang('zh-Hant')">繁体</button>
+      <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <div class="profile">
+    <div class="avatar-orbit">
+      <div class="avatar-core">
+        <svg class="seedling-svg" width="38" height="38" viewBox="0 0 24 24"
+             fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"
+             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M14 9.536V7a4 4 0 0 1 4-4h1.5a.5.5 0 0 1 .5.5V5a4 4 0 0 1-4 4 4 4 0 0 0-4 4c0 2 1 3 1 5a5 5 0 0 1-1 3"/>
+          <path d="M4 9a5 5 0 0 1 8 4 5 5 0 0 1-8-4"/>
+          <path d="M5 21h14"/>
+        </svg>
+      </div>
+    </div>
+    <div class="profile-name" data-i18n="name">一川草色・流域</div>
+    <div class="profile-ornament"><div class="ornament-gem"></div></div>
+    <div class="profile-sub" data-i18n="sub">All for SkyGrass</div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" role="tab" aria-selected="true"  onclick="switchTab(0)" data-i18n="tab0">天草社群</button>
+    <button class="tab-btn"        role="tab" aria-selected="false" onclick="switchTab(1)" data-i18n="tab1">苍站社群</button>
+    <button class="tab-btn"        role="tab" aria-selected="false" onclick="switchTab(2)" data-i18n="tab2">流域·美好点滴</button>
+  </div>
+
+  <div id="section-0" class="section active" role="tabpanel"></div>
+  <div id="section-1" class="section"        role="tabpanel"></div>
+  <div id="section-2" class="section"        role="tabpanel"></div>
+
+  <div class="footer">
+    <div class="footer-ornament"><div class="footer-gem"></div></div>
+    <span data-i18n="footer">© 天草工作室 · 流域</span>
+  </div>
+</div>
+
+<script>
+/* ── i18n ── */
+const UI={
+  'zh-Hans':{
+    name:'一川草色・流域',sub:'All for SkyGrass',
+    tab0:'天草社群',tab1:'苍站社群',tab2:'流域·美好点滴',
+    grp_personal:'个人账号',grp_music:'音乐平台',grp_studio:'工作室',
+    footer:'Made with ❤️｜Verdant',
+    open_link:'查看 →',coming_soon:'敬请期待',wip:'博物馆施工中，暂无动静',
+    no_sale:'暂无发售中物料',
+  },
+  'zh-Hant':{
+    name:'一川草色・流域',sub:'All for SkyGrass',
+    tab0:'天草社群',tab1:'蒼站社群',tab2:'流域・美好點滴',
+    grp_personal:'個人帳號',grp_music:'音樂平台',grp_studio:'工作室',
+    footer:'Made with ❤️｜Verdant',
+    open_link:'查看 →',coming_soon:'敬請期待',wip:'博物館施工中，暫無動靜',
+    no_sale:'暫無發售中物料',
+  },
+  'en':{
+    name:'Verdant・Basin',sub:'All for SkyGrass',
+    tab0:'SkyGrass',tab1:'Verdant',tab2:'Moments',
+    grp_personal:'Personal Accounts',grp_music:'Music Platforms',grp_studio:'Studio',
+    footer:'Made with ❤️｜Verdant',
+    open_link:'View →',coming_soon:'Coming Soon',wip:'Museum under construction. No updates yet.',
+    no_sale:'No memorabilia currently on sale.',
+  }
+};
+
+/* ── 天草社群 data ──
+   To add a link: push {group,icon,ic,platform:{zh-Hans,zh-Hant,en},name,url} to TIANCAO_LINKS */
+const TIANCAO_LINKS=[
+  {group:'personal',icon:'weibo',ic:'ic-wb',platform:{'zh-Hans':'微博','zh-Hant':'微博',en:'Weibo'},name:'@天草_王允宸',url:'https://weibo.com/u/5490234918'},
+  {group:'personal',icon:'music-2',ic:'ic-dy',platform:{'zh-Hans':'抖音','zh-Hant':'抖音',en:'Douyin'},name:'@人类瑰宝王天草 (Tiancao531)',url:'https://v.douyin.com/m8Or4J3kJvw/'},
+  {group:'personal',icon:'book',ic:'ic-xhs',platform:{'zh-Hans':'小红书','zh-Hant':'小紅書',en:'RedNote'},name:'@天草_王允宸',url:'https://xhslink.com/m/6oZYecLQn1K'},
+  {group:'personal',icon:'bilibili',ic:'ic-bi',platform:{'zh-Hans':'B站','zh-Hant':'B站',en:'Bilibili'},name:'@天草丶柑橘王',url:'https://space.bilibili.com/391445'},
+  {group:'personal',icon:'sohu',ic:'ic-sh',platform:{'zh-Hans':'搜狐视频','zh-Hant':'搜狐視頻',en:'Sohu Video'},name:'@王允宸',url:'https://tv.sohu.com/s/follow/authorHome.html?uid=438429552#/'},
+  {group:'music',icon:'qqmusic',ic:'ic-qq',platform:{'zh-Hans':'QQ音乐','zh-Hant':'QQ音樂',en:'QQ Music'},name:'王允宸',url:'https://c6.y.qq.com/base/fcgi-bin/u?__=dqSxs3o6MFg0'},
+  {group:'music',icon:'cloud',ic:'ic-wy',platform:{'zh-Hans':'网易云音乐','zh-Hant':'網易雲音樂',en:'NetEase Music'},name:'王允宸',url:'https://163cn.tv/6Q8ATvC'},
+  {group:'music',icon:'spotify',ic:'ic-sp',platform:{'zh-Hans':'Spotify','zh-Hant':'Spotify',en:'Spotify'},name:'王允宸 / Wang Yunchen',url:'https://open.spotify.com/artist/5Le1vYC8TFZ5QYjNkX2QXz?si=BhsSiv7ETy-9KafXUIp4fw'},
+  {group:'studio',icon:'weibo',ic:'ic-wb',platform:{'zh-Hans':'工作室微博','zh-Hant':'工作室微博',en:'Studio · Weibo'},name:'@天草工作室',url:'https://weibo.com/u/7799246681'},
+  {group:'studio',icon:'music-2',ic:'ic-dy',platform:{'zh-Hans':'工作室抖音','zh-Hant':'工作室抖音',en:'Studio · Douyin'},name:'@天草工作室',url:'https://v.douyin.com/QuSoOJ49N-s/'},
+];
+
+/* ── 蒼站社群 data ── */
+const VERDANT_LINKS=[
+  {icon:'weibo',ic:'ic-wb',platform:{'zh-Hans':'微博','zh-Hant':'微博',en:'Weibo'},name:'@Verdant苍蓊-王允宸',url:'https://weibo.com/u/7884369181'},
+  {icon:'book',ic:'ic-xhs',platform:{'zh-Hans':'小红书','zh-Hant':'小紅書',en:'RedNote'},name:'@Verdant苍蓊',url:'https://xhslink.com/m/9sNkMnwbozc'},
+  {icon:'facebook',ic:'ic-fb',platform:{'zh-Hans':'Facebook','zh-Hant':'Facebook',en:'Facebook'},name:'verdantwxj',url:'https://fb.me/verdantwxj'},
+  {icon:'mail',ic:'ic-em',platform:{'zh-Hans':'电子邮件','zh-Hant':'電子郵件',en:'Email'},name:'verdantwxj@gmail.com',url:'mailto:verdantwxj@gmail.com',isEmail:true},
+];
+
+const LUCIDE_ICONS={
+  'book-open':'<path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/>',
+  leaf:'<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>',
+  pen:'<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/>',
+  'party-popper':'<path d="M5.8 11.3 2 22l10.7-3.79"/><path d="M4 3h.01"/><path d="M22 8h.01"/><path d="M15 2h.01"/><path d="M22 20h.01"/><path d="m22 2-2.24.75a2.9 2.9 0 0 0-1.96 3.12c.1.86-.57 1.63-1.45 1.63h-.38c-.86 0-1.6.6-1.76 1.44L14 10"/><path d="m22 13-.82-.33c-.86-.34-1.82.2-1.98 1.11-.11.7-.72 1.22-1.43 1.22H17"/><path d="m11 2 .33.82c.34.86-.2 1.82-1.11 1.98C9.52 4.9 9 5.52 9 6.23V7"/><path d="M11 13c1.93 1.93 2.83 4.17 2 5-.83.83-3.07-.07-5-2-1.93-1.93-2.83-4.17-2-5 .83-.83 3.07.07 5 2Z"/>',
+  palette:'<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',
+  star:'<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.123 2.123 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.123 2.123 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.122 2.122 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.122 2.122 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.122 2.122 0 0 0 1.597-1.16z"/>',
+  'hand-heart':'<path d="M11 14h2a2 2 0 0 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16"/><path d="m14.45 13.39 5.05-4.694C20.196 8 21 6.85 21 5.75a2.75 2.75 0 0 0-4.797-1.837.276.276 0 0 1-.406 0A2.75 2.75 0 0 0 11 5.75c0 1.2.802 2.248 1.5 2.946L16 11.95"/><path d="m2 15 6 6"/><path d="m7 20 1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a1 1 0 0 0-2.75-2.91"/>',
+  gift:'<path d="M12 7v14"/><path d="M20 11v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8"/><path d="M7.5 7a1 1 0 0 1 0-5A4.8 8 0 0 1 12 7a4.8 8 0 0 1 4.5-5 1 1 0 0 1 0 5"/><rect x="3" y="7" width="18" height="4" rx="1"/>',
+  archive:'<rect width="20" height="5" x="2" y="3" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/>',
+  store:'<path d="M15 21v-5a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v5"/><path d="M17.774 10.31a1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.451 0 1.12 1.12 0 0 0-1.548 0 2.5 2.5 0 0 1-3.452 0 1.12 1.12 0 0 0-1.549 0 2.5 2.5 0 0 1-3.77-3.248l2.889-4.184A2 2 0 0 1 7 2h10a2 2 0 0 1 1.653.873l2.895 4.192a2.5 2.5 0 0 1-3.774 3.244"/><path d="M4 10.95V19a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8.05"/>',
+  cloud:'<path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>',
+  book:'<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/>',
+  'music-2':'<circle cx="8" cy="18" r="4"/><path d="M12 18V2l7 4"/>',
+  spotify:'<g transform="rotate(-28 12 12)"><path d="M4 11a9 9 0 0 1 9 9"/><path d="M4 4a16 16 0 0 1 16 16"/><circle cx="5" cy="19" r="1"/></g>',
+  weibo:'<path d="M5 15.5c0-3.1 3.5-5.6 7.8-5.6 3.7 0 6.7 1.9 6.7 4.4 0 2.9-3.6 5.2-8 5.2C7.9 19.5 5 17.8 5 15.5Z"/><circle cx="10" cy="15" r="1.2"/><circle cx="14" cy="14.8" r="1.2"/><path d="M15.5 6.5c1.6-.5 3.4.4 4 2"/><path d="M15.4 3.5c3.1-.7 6.1 1.2 6.9 4.2"/>',
+  bilibili:'<rect x="3" y="6" width="18" height="14" rx="3"/><path d="m8 3 2.5 3"/><path d="M16 3 13.5 6"/><path d="M8 12h.01"/><path d="M16 12h.01"/><path d="M9 16h6"/>',
+  sohu:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m10 9 5 3-5 3Z"/>',
+  facebook:'<path d="M15 8h2V4h-2a5 5 0 0 0-5 5v3H8v4h2v6h4v-6h2.5l.5-4h-3V9a1 1 0 0 1 1-1Z"/>',
+  mail:'<path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/><rect x="2" y="4" width="20" height="16" rx="2"/>',
+  qqmusic:'<circle cx="12" cy="12" r="8"/><path d="M15 9.5a3.5 3.5 0 1 0-3 5.96"/><path d="M13 15.5 16 19"/>',
+};
+const iconSvg=name=>LUCIDE_ICONS[name]
+  ?`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${LUCIDE_ICONS[name]}</svg>`
+  :name;
+
+/* ── 紀念物料 data ──
+   For on-sale items, set saleEndsAt as an ISO datetime string.
+   saleEndsAt is intentionally not rendered on the card.
+   When saleEndsAt passes, the item moves from "On Sale" into "Archive" automatically. */
+const MEMORABILIA_ARCHIVE_ITEMS=[
+  {groupId:'performance',
+   title:{'zh-Hans':'演出应援物料典藏','zh-Hant':'演出應援物料典藏',en:'Performance Support Archive'},
+   subtitle:{'zh-Hans':'演唱会 / Live / 舞台相关','zh-Hant':'演唱會 / Live / 舞台相關',en:'Concerts, lives, and stage projects'},
+   items:[
+     {title:{'zh-Hans':'十周年 Live：纪念票根、红包','zh-Hant':'十週年 Live：紀念票根、紅包',en:'10th Anniversary Live: Ticket Stub & Red Packet'},
+      body:{'zh-Hans':'十周年 Live 演出应援物料典藏。','zh-Hant':'十週年 Live 演出應援物料典藏。',en:'Archived support memorabilia for the 10th anniversary live.'},link:'https://weibo.com/7884369181/5119871363318472'},
+     {title:{'zh-Hans':'J005311：湿巾、火漆贴','zh-Hant':'J005311：濕巾、火漆貼',en:'J005311: Wet Wipes & Wax Seal Stickers'},
+      body:{'zh-Hans':'J005311 演出应援物料典藏。','zh-Hant':'J005311 演出應援物料典藏。',en:'Archived support memorabilia for J005311.'},link:'https://weibo.com/7884369181/5170703319699239'},
+     {title:{'zh-Hans':'2026 生日 Live：迷你应援棒钥匙扣','zh-Hant':'2026 生日 Live：迷你應援棒鑰匙扣',en:'2026 Birthday Live: Mini Lightstick Keychain'},
+      body:{'zh-Hans':'2026 生日 Live 演出应援物料典藏。','zh-Hant':'2026 生日 Live 演出應援物料典藏。',en:'Archived support memorabilia for the 2026 birthday live.'},link:'https://weibo.com/7884369181/5298140846752279'},
+   ]},
+  {groupId:'activity',
+   title:{'zh-Hans':'活动应援物料典藏','zh-Hant':'活動應援物料典藏',en:'Event Support Archive'},
+   subtitle:{'zh-Hans':'生日 / 节日 / 站内活动','zh-Hant':'生日 / 節日 / 站內活動',en:'Birthdays, holidays, and fan events'},
+   items:[
+     {title:{'zh-Hans':'2024 Zerlina 游园会','zh-Hant':'2024 Zerlina 遊園會',en:'2024 Zerlina Garden Party'},
+      body:{'zh-Hans':'2024 Zerlina 游园会活动应援物料典藏。','zh-Hant':'2024 Zerlina 遊園會活動應援物料典藏。',en:'Archived event support memorabilia for the 2024 Zerlina Garden Party.'},link:'https://weibo.com/7884369181/5036257629700983'},
+     {title:{'zh-Hans':'2026 生日签售与 AP','zh-Hant':'2026 生日簽售與 AP',en:'2026 Birthday Signing & AP'},
+      body:{'zh-Hans':'活动应援物料记录，链接待补。','zh-Hant':'活動應援物料記錄，連結待補。',en:'Event support memorabilia record. Link to be added.'},link:null},
+   ]},
+  {groupId:'other',
+   title:{'zh-Hans':'其他物料典藏','zh-Hant':'其他物料典藏',en:'Other Memorabilia Archive'},
+   subtitle:{'zh-Hans':'未归类 / 综合物料','zh-Hant':'未歸類 / 綜合物料',en:'Miscellaneous and uncategorized items'},
+   items:[
+     {title:{'zh-Hans':'2024 一川草色博物馆馆员挑战赛奖励：第一期答案指南','zh-Hant':'2024 一川草色博物館館員挑戰賽獎勵：第一期答案指南',en:'2024 Museum Staff Challenge Reward: Phase 1 Answer Guide'},
+      body:{'zh-Hans':'一川草色博物馆馆员挑战赛奖励物料。','zh-Hant':'一川草色博物館館員挑戰賽獎勵物料。',en:'Reward memorabilia for the Verdant Museum Staff Challenge.'},link:'https://weibo.com/7884369181/5050666899212102'},
+     {title:{'zh-Hans':'2024 一川草色博物馆馆员挑战赛奖励：第二期机票夹','zh-Hant':'2024 一川草色博物館館員挑戰賽獎勵：第二期機票夾',en:'2024 Museum Staff Challenge Reward: Phase 2 Ticket Holder'},
+      body:{'zh-Hans':'一川草色博物馆馆员挑战赛奖励物料。','zh-Hant':'一川草色博物館館員挑戰賽獎勵物料。',en:'Reward memorabilia for the Verdant Museum Staff Challenge.'},link:'https://weibo.com/7884369181/4991865831297528'},
+     {title:{'zh-Hans':'《光的回响》EP 加热奖励：NFC 迷你专','zh-Hant':'《光的迴響》EP 加熱獎勵：NFC 迷你專',en:'Light Echo EP Boost Reward: NFC Mini Album'},
+      body:{'zh-Hans':'《光的回响》EP 加热奖励物料典藏。','zh-Hant':'《光的迴響》EP 加熱獎勵物料典藏。',en:'Archived reward memorabilia for the Light Echo EP boost project.'},link:'https://weibo.com/7884369181/5017754802850659'},
+   ]},
+];
+
+const MEMORABILIA_ON_SALE_ITEMS=[];
+
+/* ── 流域 data ──
+   Each category: {icon,ic,title,tag,desc,items[],wip?}
+   Each item: {title,subtitle?,body,link,linkLabel?}  — link:null → "coming soon" */
+const STREAM=[
+  {icon:'book-open',ic:'ic-st',
+   title:{'zh-Hans':'电子刊','zh-Hant':'電子刊',en:'E-Magazine'},
+   tag:{'zh-Hans':'数字纪念出版物','zh-Hant':'數位紀念出版物',en:'Digital memorial publications'},
+   desc:{'zh-Hans':'记录珍贵旅程与音乐回响的电子纪念刊。','zh-Hant':'記錄珍貴旅程與音樂回響的電子紀念刊。',en:'Digital memorial magazines documenting precious journeys and musical echoes.'},
+   items:[
+     {title:'《Re:Sonata》',subtitle:'From "New Day" to "Light Echo"',
+      body:{'zh-Hans':'Re:\"可以表示“相关”（regarding），可以是\"更新\"（renewal），同时也能是\"再\"的意思。\"Sonata\"奏鸣曲，是古典乐常见曲式。两个字的组合\"Re:Sonata\"近似 resonate这个字，该词汇代表发出共鸣、发出回响，既是表示粉丝对演出的共鸣，也呼应了天草首场个人Live的主题一-光的回响。这本特刊参考奏鸣曲式的框架，分为四个乐章，记录从毕业公演《New Day》到首场个人Live《光的回响》的点滴。','zh-Hant':'\"Re:\"可以表示“相關”（regarding），可以是\"更新\"（renewal），同時也能是\"再\"的意思。\"Sonata\"奏鳴曲，是古典樂常見曲式。兩個字的組合\"Re:Sonata\"近似 resonate這個字，該詞彙代表發出共鳴、發出回響，既是表示粉絲對演出的共鳴，也呼應了天草首場個人Live的主題一-光的回響。這本特刊參考奏鳴曲式的框架，分為四個樂章，記錄從畢業公演《New Day》到首場個人Live《光的迴響》的點滴。',en:''},link:'https://flbook.com.cn/c/rFhhvVkoxn'},
+     {title:'《巡礼：回响花城组曲》',subtitle:'广州站纪念刊',
+      body:{'zh-Hans':'19世纪，李斯特创作《巡礼之年》，三组钢琴组曲既是以音乐叙事写景，更是内潜自省。苍站以《巡礼》为题，意欲携手粉丝谱出广州首场的点滴， 这个组曲所包含的\"乐曲\"如下——前奏曲：演出及演出者简介；阿勒曼德舞曲：粉丝应援点滴；库朗特舞曲：接送机及上下班精选纪录；萨拉邦德舞曲：舞台介绍及纪要；布雷舞曲：见面会纪要；加沃特舞曲：粉丝Repo心得；吉格舞曲：授权致谢','zh-Hant':'19世紀，李斯特創作《巡禮之年》，三組鋼琴組曲既是以音樂敘事寫景，更是內潛自省。蒼站以《巡禮》為題，意欲攜手粉絲譜出廣州首場的點滴， 這個組曲所包含的\"樂曲\"如下——前奏曲：演出及演出者簡介；阿勒曼德舞曲：粉絲應援點滴；庫朗特舞曲：接送機及上下班精選紀錄；薩拉邦德舞曲：舞台介紹及紀要；布雷舞曲：見面會紀要；加沃特舞曲：粉絲Repo心得；吉格舞曲：授權致謝',en:''},link:'https://flbook.com.cn/c/UXLRjesfQZ'},
+   ]},
+  {icon:'party-popper',ic:'ic-vd',
+   title:{'zh-Hans':'i人小聚','zh-Hant':'i人草球小聚',en:"Introvert's Gathering"},
+   tag:{'zh-Hans':'内向者的温柔角落','zh-Hant':'內向者的溫柔角落',en:'A quiet corner for introverts'},
+   desc:{'zh-Hans':'不定时掉落专为i人草球打造的安静交流物料空间。','zh-Hant':'不定時掉落專為i人草球打造的安靜交流物料空間。',en:""},
+   items:[
+     {title:{'zh-Hans':'光的回响南京场','zh-Hant':'光的迴響南京場',en:'Light Echo Nanjing'},
+      body:{'zh-Hans':'清凉一夏，没有什么活动安排，一个单纯的休憩暨交换物料区域','zh-Hant':'清涼一夏，沒有什麼活動安排，一個單純的休憩暨交換物料區域',en:'A peaceful nook for introverted fans.'},link:"https://weibo.com/7884369181/5045485249497368"},
+   ]},
+  {icon:'gift',ic:'ic-st',
+   title:{'zh-Hans':'线下应援','zh-Hant':'線下應援',en:'Offline Support'},
+   tag:{'zh-Hans':'现场支持 · 温柔抵达','zh-Hant':'現場支持 · 溫柔抵達',en:'On-site support'},
+   desc:{'zh-Hans':'线下场次相关应援记录，收纳送给助演嘉宾、工作人员及现场相关的温暖准备。','zh-Hant':'線下場次相關應援記錄，收納送給助演嘉賓、工作人員及現場相關的溫暖準備。',en:'Records of on-site support prepared for guest performers, staff, and live events.'},
+   items:[
+     {title:{'zh-Hans':'光的回响','zh-Hant':'光的迴響',en:'Light Echo'},
+      subtitle:{'zh-Hans':'按场次归档','zh-Hant':'按場次歸檔',en:'Organized by stop'},
+      items:[
+        {title:{'zh-Hans':'新春场','zh-Hant':'新春場',en:'New Year Show'},
+         items:[
+          {title:{'zh-Hans':'助演嘉宾礼物','zh-Hant':'助演嘉賓禮物',en:'Guest Performer Gifts'},
+           body:{'zh-Hans':'光的回响新春场为助演嘉宾准备的线下应援礼物记录。','zh-Hant':'光的迴響新春場為助演嘉賓準備的線下應援禮物記錄。',en:'Offline support gifts prepared for guest performers at the Light Echo New Year show.'},link:'https://weibo.com/7884369181/4995127934189768'},
+          {title:{'zh-Hans':'工作人员小食','zh-Hant':'工作人員小食',en:'Staff Snacks'},
+           body:{'zh-Hans':'光的回响新春场为工作人员准备的小食应援记录。','zh-Hant':'光的迴響新春場為工作人員準備的小食應援記錄。',en:'Snack support prepared for staff at the Light Echo New Year show.'},link:'https://weibo.com/7884369181/4995129620301770'},
+         ]},
+        {title:{'zh-Hans':'广州场','zh-Hant':'廣州場',en:'Guangzhou'},
+         items:[
+          {title:{'zh-Hans':'工作人员小食','zh-Hant':'工作人員小食',en:'Staff Snacks'},
+           body:{'zh-Hans':'光的回响广州场为工作人员准备的小食应援记录。','zh-Hant':'光的迴響廣州場為工作人員準備的小食應援記錄。',en:'Snack support prepared for staff at Light Echo Guangzhou.'},link:'https://weibo.com/7884369181/5025748282245643'},
+         ]},
+        {title:{'zh-Hans':'郑州站','zh-Hant':'鄭州站',en:'Zhengzhou'},
+         items:[
+          {title:{'zh-Hans':'工作人员小食','zh-Hant':'工作人員小食',en:'Staff Snacks'},
+           body:{'zh-Hans':'光的回响郑州站为工作人员准备的小食应援记录。','zh-Hant':'光的迴響鄭州站為工作人員準備的小食應援記錄。',en:'Snack support prepared for staff at Light Echo Zhengzhou.'},link:'https://weibo.com/7884369181/5032854268936780'},
+         ]},
+        {title:{'zh-Hans':'长沙站','zh-Hant':'長沙站',en:'Changsha'},
+         items:[
+          {title:{'zh-Hans':'工作人员小食','zh-Hant':'工作人員小食',en:'Staff Snacks'},
+           body:{'zh-Hans':'光的回响长沙站为工作人员准备的小食应援记录。','zh-Hant':'光的迴響長沙站為工作人員準備的小食應援記錄。',en:'Snack support prepared for staff at Light Echo Changsha.'},link:'https://weibo.com/7884369181/5043867634370215'},
+         ]},
+     ]},
+     {title:{'zh-Hans':'Zerlina 地星聚会','zh-Hant':'Zerlina 地星聚會',en:'Zerlina Gathering'},
+      items:[
+        {title:{'zh-Hans':'工作人员甜点','zh-Hant':'工作人員甜點',en:'Staff Desserts'},
+         body:{'zh-Hans':'Zerlina 地星聚会为工作人员准备的甜点应援记录。','zh-Hant':'Zerlina 地星聚會為工作人員準備的甜點應援記錄。',en:'Dessert support prepared for staff at the Zerlina gathering.'},link:'https://weibo.com/7884369181/5038069388412168'},
+      ]},
+     {title:{'zh-Hans':'摇滚太白诗与星夏日旅行音乐会','zh-Hant':'搖滾太白詩與星夏日旅行音樂會',en:'Rock Taibai Poetry and Stars Summer Travel Concert'},
+      items:[
+        {title:{'zh-Hans':'广州站','zh-Hant':'廣州站',en:'Guangzhou'},
+         items:[
+          {title:{'zh-Hans':'工作人员小食','zh-Hant':'工作人員小食',en:'Staff Snacks'},
+           body:{'zh-Hans':'诗与星广州站为工作人员准备的小食应援记录。','zh-Hant':'詩與星廣州站為工作人員準備的小食應援記錄。',en:'Snack support prepared for staff at Poetry and Stars Guangzhou.'},link:'https://weibo.com/7884369181/5063436589597897'},
+         ]},
+      ]},
+   ]},
+  {icon:'palette',ic:'ic-st',
+   title:{'zh-Hans':'节日/活动约稿','zh-Hant':'節日/活動約稿',en:'Seasonal Commissions'},
+   tag:{'zh-Hans':'特别企划 · 创作征集','zh-Hant':'特別企劃 · 創作徵集',en:'Special projects & creator calls'},
+   desc:{'zh-Hans':'节日、纪念日及特别活动期间开放的约稿征集汇总。欢迎插画、写作、音乐等各类创作者参与，共同为天草留下美好记录。','zh-Hant':'節日、紀念日及特別活動期間開放的約稿徵集彙總。歡迎插畫、寫作、音樂等各類創作者參與，共同為天草留下美好記錄。',en:'Commission calls open during holidays, anniversaries, and special events. All creators welcome.'},
+   items:[
+     {title:{'zh-Hans':'生日主题约稿','zh-Hant':'生日主題約稿',en:'Birthday Commissions'},
+      subtitle:{'zh-Hans':'按年份归档','zh-Hant':'按年份歸檔',en:'Organized by year'},
+      items:[
+        {title:{'zh-Hans':'2024 生日特别约稿：头像','zh-Hant':'2024 生日特別約稿：頭像',en:'2024 Birthday Special Commission: Avatar'},
+         body:{'zh-Hans':'2024 生日主题约稿头像作品记录。','zh-Hant':'2024 生日主題約稿頭像作品記錄。',en:'Avatar commission record for the 2024 birthday project.'},link:'https://weibo.com/7884369181/5032557857735771'},
+        {title:{'zh-Hans':'2024 生日特别约稿：视频','zh-Hant':'2024 生日特別約稿：視頻',en:'2024 Birthday Special Commission: Video'},
+         body:{'zh-Hans':'2024 生日主题约稿视频作品记录。','zh-Hant':'2024 生日主題約稿視頻作品記錄。',en:'Video commission record for the 2024 birthday project.'},link:'https://weibo.com/7884369181/5037344735887659'},
+        {title:{'zh-Hans':'2024 生日特别约稿：贺图','zh-Hant':'2024 生日特別約稿：賀圖',en:'2024 Birthday Special Commission: Greeting Artwork'},
+         body:{'zh-Hans':'2024 生日主题约稿贺图作品记录。','zh-Hant':'2024 生日主題約稿賀圖作品記錄。',en:'Greeting artwork commission record for the 2024 birthday project.'},link:'https://weibo.com/7884369181/5039881472705138'},
+        {title:{'zh-Hans':'2025 生日特别约稿','zh-Hant':'2025 生日特別約稿',en:'2025 Birthday Special Commission'},
+         body:{'zh-Hans':'2025 生日主题特别约稿记录。','zh-Hant':'2025 生日主題特別約稿記錄。',en:'Commission record for the 2025 birthday project.'},link:'https://weibo.com/7884369181/5172152887149755'},
+      ]},
+     {title:{'zh-Hans':'节庆主题约稿','zh-Hant':'節慶主題約稿',en:'Holiday Commissions'},
+      subtitle:{'zh-Hans':'春节 / 端午 / 中秋 / 万圣节','zh-Hant':'春節 / 端午 / 中秋 / 萬聖節',en:'Lunar New Year, Dragon Boat, Mid-Autumn, Halloween'},
+      items:[
+        {title:{'zh-Hans':'出道周年','zh-Hant':'出道週年',en:'Debut Anniversary'},
+         items:[
+          {title:{'zh-Hans':'九周年','zh-Hant':'九週年',en:'9th Anniversary'},
+           body:{'zh-Hans':'九周年主题约稿记录。','zh-Hant':'九週年主題約稿記錄。',en:'Commission record for the 9th debut anniversary.'},link:'https://weibo.com/7884369181/4992408691147891'},
+          {title:{'zh-Hans':'十周年','zh-Hant':'十週年',en:'10th Anniversary'},
+           items:[
+            {title:{'zh-Hans':'新年窗花','zh-Hant':'新年窗花',en:'Window Decoration'},
+             body:{'zh-Hans':'十周年新年窗花主题约稿记录。','zh-Hant':'十週年新年窗花主題約稿記錄。',en:'Commission record for the 10th anniversary window decoration project.'},link:'https://weibo.com/7884369181/5117794775477206'},
+            {title:{'zh-Hans':'红包封面','zh-Hant':'紅包封面',en:'Red Packet Cover'},
+             body:{'zh-Hans':'十周年红包封面主题约稿记录。','zh-Hant':'十週年紅包封面主題約稿記錄。',en:'Commission record for the 10th anniversary red packet cover project.'},link:'https://weibo.com/7884369181/5109459767003844'},
+            {title:{'zh-Hans':'头像','zh-Hant':'頭像',en:'Avatar'},
+             body:{'zh-Hans':'十周年头像主题约稿记录。','zh-Hant':'十週年頭像主題約稿記錄。',en:'Commission record for the 10th anniversary avatar project.'},link:'https://weibo.com/7884369181/5111996575914762'},
+            {title:{'zh-Hans':'贺图','zh-Hant':'賀圖',en:'Greeting Artwork'},
+             body:{'zh-Hans':'十周年贺图主题约稿记录。','zh-Hant':'十週年賀圖主題約稿記錄。',en:'Commission record for the 10th anniversary greeting artwork project.'},link:'https://weibo.com/7884369181/5128666346685972'},
+           ]},
+         ]},
+        {title:{'zh-Hans':'春节','zh-Hant':'春節',en:'Lunar New Year'},
+         items:[
+          {title:{'zh-Hans':'2024 春节','zh-Hant':'2024 春節',en:'Lunar New Year 2024'},
+           body:{'zh-Hans':'2024 春节主题约稿记录。','zh-Hant':'2024 春節主題約稿記錄。',en:'Commission record for Lunar New Year 2024.'},link:'https://weibo.com/7884369181/4999656285670829'},
+          {title:{'zh-Hans':'2024 新春红包封面','zh-Hant':'2024 新春紅包封面',en:'2024 Lunar New Year Red Packet Cover'},
+           body:{'zh-Hans':'2024 新春红包封面主题约稿记录。','zh-Hant':'2024 新春紅包封面主題約稿記錄。',en:'Commission record for the 2024 Lunar New Year red packet cover.'},link:'https://weibo.com/7884369181/4997346320454083'},
+          {title:{'zh-Hans':'2026 春节','zh-Hant':'2026 春節',en:'Lunar New Year 2026'},
+           body:{'zh-Hans':'2026 春节主题约稿记录。','zh-Hant':'2026 春節主題約稿記錄。',en:'Commission record for Lunar New Year 2026.'},link:'https://weibo.com/7884369181/5267098709531252'},
+          {title:{'zh-Hans':'2026 马年红包封面','zh-Hant':'2026 馬年紅包封面',en:'2026 Year of the Horse Red Packet Cover'},
+           body:{'zh-Hans':'2026 马年红包封面主题约稿记录。','zh-Hant':'2026 馬年紅包封面主題約稿記錄。',en:'Commission record for the 2026 Year of the Horse red packet cover.'},link:'https://weibo.com/7884369181/5253690262030059'},
+         ]},
+        {title:{'zh-Hans':'中秋节','zh-Hant':'中秋節',en:'Mid-Autumn Festival'},
+         items:[
+          {title:{'zh-Hans':'2024','zh-Hant':'2024',en:'2024'},
+           body:{'zh-Hans':'2024 中秋节主题约稿记录。','zh-Hant':'2024 中秋節主題約稿記錄。',en:'Commission record for Mid-Autumn Festival 2024.'},link:'https://weibo.com/7884369181/5079381680851896'},
+          {title:{'zh-Hans':'2025','zh-Hant':'2025',en:'2025'},
+           body:{'zh-Hans':'2025 中秋节主题约稿记录。','zh-Hant':'2025 中秋節主題約稿記錄。',en:'Commission record for Mid-Autumn Festival 2025.'},link:'https://weibo.com/7884369181/5218538522150385'},
+         ]},
+        {title:{'zh-Hans':'万圣节','zh-Hant':'萬聖節',en:'Halloween'},
+         items:[
+          {title:{'zh-Hans':'2024','zh-Hant':'2024',en:'2024'},
+           body:{'zh-Hans':'2024 万圣节主题约稿记录。','zh-Hant':'2024 萬聖節主題約稿記錄。',en:'Commission record for Halloween 2024.'},link:'https://weibo.com/7884369181/5095326639981377'},
+         ]},
+        {title:{'zh-Hans':'圣诞','zh-Hant':'聖誕',en:'Christmas'},
+         items:[
+          {title:{'zh-Hans':'2024','zh-Hant':'2024',en:'2024'},
+           body:{'zh-Hans':'2024 圣诞主题约稿记录。','zh-Hant':'2024 聖誕主題約稿記錄。',en:'Commission record for Christmas 2024.'},link:'https://weibo.com/7884369181/5115160224858790'},
+         ]},
+        {title:{'zh-Hans':'元宵','zh-Hant':'元宵',en:'Lantern Festival'},
+         items:[
+          {title:{'zh-Hans':'2025','zh-Hant':'2025',en:'2025'},
+           body:{'zh-Hans':'2025 元宵主题约稿记录。','zh-Hant':'2025 元宵主題約稿記錄。',en:'Commission record for Lantern Festival 2025.'},link:'https://weibo.com/7884369181/5133098435477564'},
+         ]},
+        {title:{'zh-Hans':'端午','zh-Hant':'端午',en:'Dragon Boat Festival'},
+         items:[
+          {title:{'zh-Hans':'2025','zh-Hant':'2025',en:'2025'},
+           body:{'zh-Hans':'2025 端午主题约稿记录。','zh-Hant':'2025 端午主題約稿記錄。',en:'Commission record for Dragon Boat Festival 2025.'},link:'https://weibo.com/7884369181/5172322915058558'},
+         ]},
+        {title:{'zh-Hans':'冬至','zh-Hant':'冬至',en:'Winter Solstice'},
+         items:[
+          {title:{'zh-Hans':'2025','zh-Hant':'2025',en:'2025'},
+           body:{'zh-Hans':'2025 冬至主题约稿记录。','zh-Hant':'2025 冬至主題約稿記錄。',en:'Commission record for Winter Solstice 2025.'},link:'https://weibo.com/7884369181/5246231811982452'},
+         ]},
+      ]},
+     {title:{'zh-Hans':'其他约稿汇整','zh-Hant':'其他約稿彙整',en:'Other Commission Archive'},
+      subtitle:{'zh-Hans':'演出 / EP / 临时企划','zh-Hant':'演出 / EP / 臨時企劃',en:'Shows, EPs, and ad-hoc projects'},
+      items:[
+        {title:{'zh-Hans':'比心','zh-Hant':'比心',en:'Finger Heart'},
+         body:{'zh-Hans':'其他主题约稿记录。','zh-Hant':'其他主題約稿記錄。',en:'Other commission record.'},link:'https://weibo.com/7884369181/4980244941375358'},
+        {title:{'zh-Hans':'造星计划','zh-Hant':'造星計劃',en:'Star-Making Project'},
+         body:{'zh-Hans':'其他主题约稿记录。','zh-Hant':'其他主題約稿記錄。',en:'Other commission record.'},link:'https://weibo.com/7884369181/5247361941243062'},
+        {title:{'zh-Hans':'毕业纪念','zh-Hant':'畢業紀念',en:'Graduation Memorial'},
+         body:{'zh-Hans':'其他主题约稿记录。','zh-Hant':'其他主題約稿記錄。',en:'Other commission record.'},link:'https://weibo.com/7884369181/5068872548352875'},
+        {title:{'zh-Hans':'票来','zh-Hant':'票來',en:'Tickets Come'},
+         body:{'zh-Hans':'其他主题约稿记录。','zh-Hant':'其他主題約稿記錄。',en:'Other commission record.'},link:'https://weibo.com/7884369181/5129565223783380'},
+        {title:{'zh-Hans':'逢考必过','zh-Hant':'逢考必過',en:'Pass Every Exam'},
+         body:{'zh-Hans':'其他主题约稿记录。','zh-Hant':'其他主題約稿記錄。',en:'Other commission record.'},link:'https://weibo.com/7884369181/5040606173464238'},
+      ]},
+   ]},
+  {icon:'star',ic:'ic-wb',
+   title:{'zh-Hans':'超话活动','zh-Hant':'超話活動',en:'Super Topic Activities'},
+   tag:{'zh-Hans':'超话专属互动','zh-Hant':'超話專屬互動',en:'Exclusive fan interactions'},
+   desc:{'zh-Hans':'天草微博超话内的特别活动汇总。参与打卡、话题、征集等互动，与草球们一起热闹起来。','zh-Hant':'天草微博超話內的特別活動彙總。參與打卡、話題、徵集等互動，與草球們一起熱鬧起來。',en:"Compilation of special activities in Tiancao's Weibo Super Topic. Join check-ins, discussions, and fan interactions."},
+   items:[
+     {title:{'zh-Hans':'2024 一川草色博物馆馆员挑战赛','zh-Hant':'2024 一川草色博物館館員挑戰賽',en:'2024 Verdant Museum Staff Challenge'},
+      body:{'zh-Hans':'一川草色博物馆馆员挑战赛活动记录。','zh-Hant':'一川草色博物館館員挑戰賽活動記錄。',en:'Activity record for the Verdant Museum Staff Challenge.'},link:'https://weibo.com/7884369181/4991865831297528'},
+     {title:{'zh-Hans':'十周年追光报告','zh-Hant':'十週年追光報告',en:'10th Anniversary Light-Chasing Report'},
+      body:{'zh-Hans':'十周年追光报告活动记录。','zh-Hant':'十週年追光報告活動記錄。',en:'Activity record for the 10th anniversary light-chasing report.'},link:'https://weibo.com/7884369181/5125042591237698'},
+     {title:{'zh-Hans':'2024 草球找找看','zh-Hant':'2024 草球找找看',en:'2024 Find the Fans'},
+      body:{'zh-Hans':'2024 草球找找看超话活动记录。','zh-Hant':'2024 草球找找看超話活動記錄。',en:'Super Topic activity record for 2024 Find the Fans.'},link:'https://weibo.com/7884369181/5028989880768443'},
+     {title:{'zh-Hans':'2024 生日宾果','zh-Hant':'2024 生日賓果',en:'2024 Birthday Bingo'},
+      body:{'zh-Hans':'2024 生日宾果超话活动记录。','zh-Hant':'2024 生日賓果超話活動記錄。',en:'Super Topic activity record for 2024 Birthday Bingo.'},link:'https://weibo.com/7884369181/5034445576865812'},
+   ]},
+  {icon:'hand-heart',ic:'ic-vd',
+   title:{'zh-Hans':'公益','zh-Hant':'公益',en:'Public Welfare'},
+   tag:{'zh-Hans':'爱心聚力 · 善意流动','zh-Hant':'愛心聚力 · 善意流動',en:'Hearts united · Kindness in motion'},
+   desc:{'zh-Hans':'天草及草球们共同参与的公益项目汇总，记录每一次善意的聚集与流动，让爱与行动留下印记。','zh-Hant':'天草及草球們共同參與的公益項目彙總，記錄每一次善意的聚集與流動，讓愛與行動留下印記。',en:'Records of public welfare projects participated in by Tiancao and fans — documenting every gathering of goodwill.'},
+   items:[
+     {title:{'zh-Hans':'2024 生日：非遗传承','zh-Hant':'2024 生日：非遺傳承',en:'2024 Birthday: Intangible Cultural Heritage'},
+      body:{'zh-Hans':'2024 生日公益项目，记录非遗传承相关善意行动。','zh-Hant':'2024 生日公益項目，記錄非遺傳承相關善意行動。',en:'2024 birthday public welfare project supporting intangible cultural heritage.'},link:'https://weibo.com/7884369181/5035170314847093'},
+     {title:{'zh-Hans':'光的回响上海&长沙场：自愿碳抵换','zh-Hant':'光的迴響上海&長沙場：自願碳抵換',en:'Light Echo Shanghai & Changsha: Voluntary Carbon Offset'},
+      body:{'zh-Hans':'光的回响上海与长沙场公益项目记录。','zh-Hant':'光的迴響上海與長沙場公益項目記錄。',en:'Public welfare record for the Light Echo Shanghai and Changsha shows.'},link:'https://weibo.com/7884369181/4975738734510855'},
+     {title:{'zh-Hans':'驰援甘肃青海多地地震','zh-Hant':'馳援甘肅青海多地地震',en:'Aid for Earthquake-Hit Areas in Gansu and Qinghai'},
+      body:{'zh-Hans':'驰援甘肃、青海多地地震公益行动记录。','zh-Hant':'馳援甘肅、青海多地地震公益行動記錄。',en:'Public welfare record for earthquake relief in Gansu and Qinghai.'},link:'https://weibo.com/7884369181/4980997847781788'},
+     {title:{'zh-Hans':'甘肃灾区女性物资配捐','zh-Hant':'甘肅災區女性物資配捐',en:'Matched Donations for Women in Gansu Disaster Areas'},
+      body:{'zh-Hans':'甘肃灾区女性物资配捐公益行动记录。','zh-Hant':'甘肅災區女性物資配捐公益行動記錄。',en:'Public welfare record for matched donations of supplies for women in Gansu disaster areas.'},link:'https://weibo.com/7884369181/4981028186228388'},
+     {title:{'zh-Hans':'驰援阿克苏地震','zh-Hant':'馳援阿克蘇地震',en:'Aid for the Aksu Earthquake'},
+      body:{'zh-Hans':'驰援阿克苏地震公益行动记录。','zh-Hant':'馳援阿克蘇地震公益行動記錄。',en:'Public welfare record for Aksu earthquake relief.'},link:'https://weibo.com/7884369181/4993730987427778'},
+     {title:{'zh-Hans':'音乐剧：女生加油计划','zh-Hant':'音樂劇：女生加油計劃',en:'Musical: Girls Support Plan'},
+      body:{'zh-Hans':'音乐剧相关女生加油计划公益项目记录。','zh-Hant':'音樂劇相關女生加油計劃公益項目記錄。',en:'Public welfare record for the musical-related Girls Support Plan.'},link:'https://weibo.com/7884369181/5014054739118535'},
+     {title:{'zh-Hans':'光的回响广州场：守护红树林','zh-Hant':'光的迴響廣州場：守護紅樹林',en:'Light Echo Guangzhou: Protecting Mangroves'},
+      body:{'zh-Hans':'光的回响广州场守护红树林公益项目记录。','zh-Hant':'光的迴響廣州場守護紅樹林公益項目記錄。',en:'Public welfare record for the mangrove protection project at Light Echo Guangzhou.'},link:'https://weibo.com/7884369181/5026037676640440'},
+     {title:{'zh-Hans':'光的回响郑州场：向校园欺凌说不','zh-Hant':'光的迴響鄭州場：向校園欺凌說不',en:'Light Echo Zhengzhou: Say No to School Bullying'},
+      body:{'zh-Hans':'光的回响郑州场反校园欺凌公益项目记录。','zh-Hant':'光的迴響鄭州場反校園欺凌公益項目記錄。',en:'Public welfare record for the anti-school-bullying project at Light Echo Zhengzhou.'},link:'https://weibo.com/7884369181/5032595790759160'},
+     {title:{'zh-Hans':'音乐剧旅行音乐会：爱小丫基金','zh-Hant':'音樂劇旅行音樂會：愛小丫基金',en:'Musical Travel Concert: Ai Xiaoya Fund'},
+      body:{'zh-Hans':'音乐剧旅行音乐会爱小丫基金公益项目记录。','zh-Hant':'音樂劇旅行音樂會愛小丫基金公益項目記錄。',en:'Public welfare record for the Ai Xiaoya Fund project.'},link:'https://weibo.com/7884369181/5061987050718415'},
+     {title:{'zh-Hans':'驰援西藏','zh-Hant':'馳援西藏',en:'Aid for Tibet'},
+      body:{'zh-Hans':'驰援西藏公益行动记录。','zh-Hant':'馳援西藏公益行動記錄。',en:'Public welfare record for Tibet support.'},link:'https://weibo.com/7884369181/5120329062550328'},
+     {title:{'zh-Hans':'响应星推官：故宫小书包','zh-Hant':'響應星推官：故宮小書包',en:'Star Promoter Response: Palace Museum Little Schoolbag'},
+      body:{'zh-Hans':'响应星推官故宫小书包公益项目记录。','zh-Hant':'響應星推官故宮小書包公益項目記錄。',en:'Public welfare record for the Palace Museum Little Schoolbag project.'},link:'https://weibo.com/7884369181/5166193246735717'},
+     {title:{'zh-Hans':'故宫小书包项目反馈','zh-Hant':'故宮小書包項目反饋',en:'Palace Museum Little Schoolbag Project Feedback'},
+      body:{'zh-Hans':'故宫小书包公益项目反馈记录。','zh-Hant':'故宮小書包公益項目反饋記錄。',en:'Feedback record for the Palace Museum Little Schoolbag project.'},link:'https://weibo.com/7884369181/5176736006279533'},
+     {title:{'zh-Hans':'支援京津冀','zh-Hant':'支援京津冀',en:'Support for Beijing-Tianjin-Hebei'},
+      body:{'zh-Hans':'支援京津冀公益行动记录。','zh-Hant':'支援京津冀公益行動記錄。',en:'Public welfare record for Beijing-Tianjin-Hebei support.'},link:'https://weibo.com/7884369181/5193733660216613'},
+     {title:{'zh-Hans':'隐重庆站：非遗保护','zh-Hant':'隱重慶站：非遺保護',en:'Yin Chongqing: Intangible Cultural Heritage Protection'},
+      body:{'zh-Hans':'隐重庆站非遗保护公益项目记录。','zh-Hant':'隱重慶站非遺保護公益項目記錄。',en:'Public welfare record for intangible cultural heritage protection at Yin Chongqing.'},link:'https://weibo.com/7884369181/5288841926935445'},
+     {title:{'zh-Hans':'公益联名活动','zh-Hant':'公益聯名活動',en:'Charity Partnership'},
+      body:{'zh-Hans':'天草参与的公益联名项目，用爱心点亮更多希望。','zh-Hant':'天草參與的公益聯名項目，用愛心點亮更多希望。',en:'Charity partnership projects involving Tiancao, lighting up hope with kindness.'},link:null},
+     {title:{'zh-Hans':'草球自发公益行动','zh-Hant':'草球自發公益行動',en:'Fan-Initiated Welfare'},
+      body:{'zh-Hans':'草球们以天草名义自发组织的公益行动，以爱相聚，以善共鸣。','zh-Hant':'草球們以天草名義自發組織的公益行動，以愛相聚，以善共鳴。',en:"Fan-organized welfare initiatives in Tiancao's name — united by love, resonating through kindness."},link:null},
+   ]},
+  {icon:'gift',ic:'ic-st',
+   title:{'zh-Hans':'给天草的礼物','zh-Hant':'給天草的禮物',en:'Gifts for Tiancao'},
+   tag:{'zh-Hans':'来自草球的心意','zh-Hant':'來自草球的心意',en:'From fans, with love'},
+   desc:{'zh-Hans':'草球们为天草精心准备的礼物汇总，每一份都承载着满满的心意与祝福，记录每一次真挚的相遇。','zh-Hant':'草球們為天草精心準備的禮物彙總，每一份都承載著滿滿的心意與祝福，記錄每一次真摯的相遇。',en:'A collection of gifts prepared by fans for Tiancao — each one carrying heartfelt wishes and sincere encounters.'},
+   items:[
+     {title:{'zh-Hans':'龙年新年礼物：应援棒与背包','zh-Hant':'龍年新年禮物：應援棒與背包',en:'Year of the Dragon New Year Gift: Lightstick & Backpack'},
+      body:{'zh-Hans':'送给天草的龙年新年礼物记录。','zh-Hant':'送給天草的龍年新年禮物記錄。',en:'Gift record for the Year of the Dragon New Year.'},link:'https://weibo.com/7884369181/5011879585910860'},
+     {title:{'zh-Hans':'十周年纪念桌游','zh-Hant':'十週年紀念桌遊',en:'10th Anniversary Board Game'},
+      body:{'zh-Hans':'送给天草的十周年纪念桌游记录。','zh-Hant':'送給天草的十週年紀念桌遊記錄。',en:'Gift record for the 10th anniversary board game.'},link:'https://weibo.com/7884369181/5121418745873764'},
+     {title:{'zh-Hans':'2025 生日 J005311 纪念迷你行李箱','zh-Hant':'2025 生日 J005311 紀念迷你行李箱',en:'2025 Birthday J005311 Mini Suitcase'},
+      body:{'zh-Hans':'送给天草的 2025 生日 J005311 纪念迷你行李箱记录。','zh-Hant':'送給天草的 2025 生日 J005311 紀念迷你行李箱記錄。',en:'Gift record for the 2025 birthday J005311 mini suitcase.'},link:'https://weibo.com/7884369181/5171065852528120'},
+   ]},
+  {icon:'archive',ic:'ic-st',
+   kind:'memorabilia-archive',
+   title:{'zh-Hans':'纪念物料（典藏）','zh-Hant':'紀念物料（典藏）',en:'Memorabilia · Archive'},
+   tag:{'zh-Hans':'历史存档 · 珍藏版','zh-Hant':'歷史存檔 · 珍藏版',en:"Historical archive · Collector's edition"},
+   desc:{'zh-Hans':'历年纪念物料的典藏档案，收录专辑、应援、活动等各时期留存的珍贵物料，珍藏每一段美好记忆。','zh-Hant':'歷年紀念物料的典藏檔案，收錄專輯、應援、活動等各時期留存的珍貴物料，珍藏每一段美好記憶。',en:'An archival record of memorabilia from all years — albums, fan projects, events, and more.'},
+   items:[]},
+  {icon:'store',ic:'ic-st',
+   kind:'memorabilia-sale',
+   title:{'zh-Hans':'纪念物料（发售中）','zh-Hant':'紀念物料（發售中）',en:'Memorabilia · On Sale'},
+   tag:{'zh-Hans':'限时开放 · 自动归档','zh-Hant':'限時開放 · 自動歸檔',en:'Limited-time · Auto archived'},
+   desc:{'zh-Hans':'目前发售中的纪念物料会显示在这里；截止时间到后，将自动移入典藏区。','zh-Hant':'目前發售中的紀念物料會顯示在這裡；截止時間到後，將自動移入典藏區。',en:'Active memorabilia appears here. Once its hidden deadline passes, it moves into the archive automatically.'},
+   empty:'no_sale',items:[]},
+];
+
+/* ── State ── */
+let lang='zh-Hans';
+const openCards=new Set();
+const t=k=>UI[lang][k]||k;
+const tl=o=>{if(!o)return'';if(typeof o==='string')return o;return o[lang]||o['zh-Hans']||''};
+const saleDeadline=item=>{
+  const ms=Date.parse(item.saleEndsAt||'');
+  return Number.isFinite(ms)?ms:Infinity;
+};
+const activeSaleItems=()=>MEMORABILIA_ON_SALE_ITEMS.filter(item=>saleDeadline(item)>Date.now());
+const archivedSaleItems=()=>MEMORABILIA_ON_SALE_ITEMS.filter(item=>saleDeadline(item)<=Date.now());
+function resolvedStream(){
+  return STREAM.map(cat=>{
+    if(cat.kind==='memorabilia-archive')return {...cat,items:archiveGroups()};
+    if(cat.kind==='memorabilia-sale')return {...cat,items:activeSaleItems()};
+    return cat;
+  });
+}
+function archiveGroups(){
+  const groups=MEMORABILIA_ARCHIVE_ITEMS.map(group=>({...group,items:[...(group.items||[])]}));
+  archivedSaleItems().forEach(item=>{
+    const groupId=item.archiveGroup||'other';
+    const target=groups.find(group=>group.groupId===groupId)||groups.find(group=>group.groupId==='other')||groups[0];
+    target.items.push(item);
+  });
+  return groups;
+}
+
+/* ── Render ── */
+function mkCard(item){
+  const isEmail=!!item.isEmail;
+  const tag=isEmail?'span':'a';
+  const attr=isEmail?'style="cursor:default;"':`href="${item.url}" target="_blank" rel="noopener noreferrer"`;
+  const icon=iconSvg(item.icon);
+  const fs=LUCIDE_ICONS[item.icon]?'15px':(item.icon.length>1?'11px':'15px');
+  return`<${tag} class="lcard" ${attr}>
+    <div class="lcard-icon ${item.ic}" style="font-size:${fs}">${icon}</div>
+    <div class="lcard-info">
+      <div class="lcard-platform">${tl(item.platform)}</div>
+      <div class="lcard-name">${item.name}</div>
+    </div>
+    ${isEmail?'':'<span class="lcard-arrow">›</span>'}
+  </${tag}>`;
+}
+
+function renderTiancao(){
+  const G={personal:'grp_personal',music:'grp_music',studio:'grp_studio'};
+  let h='';
+  ['personal','music','studio'].forEach(g=>{
+    const rows=TIANCAO_LINKS.filter(x=>x.group===g);
+    if(!rows.length)return;
+    h+=`<div class="group-label">${t(G[g])}</div>`;
+    rows.forEach(i=>{h+=mkCard(i)});
+  });
+  document.getElementById('section-0').innerHTML=h;
+}
+
+function renderVerdant(){
+  const label=lang==='en'?'Verdant 苍蓊':(lang==='zh-Hans'?'苍站 Verdant':'蒼站 Verdant');
+  let h=`<div class="group-label">${label}</div>`;
+  VERDANT_LINKS.forEach(i=>{h+=mkCard(i)});
+  document.getElementById('section-1').innerHTML=h;
+}
+
+function renderStream(){
+  let h='';
+  resolvedStream().forEach((cat,idx)=>{
+    const desc=tl(cat.desc);
+    h+=`<div class="ecard" id="ecard-${idx}">
+      <div class="ecard-header" onclick="toggleExpand(${idx})">
+        <div class="ecard-icon ${cat.ic}">${iconSvg(cat.icon)}</div>
+        <div class="ecard-text">
+          <div class="ecard-title">${tl(cat.title)}</div>
+          <div class="ecard-tag">${tl(cat.tag)}</div>
+        </div>
+        <div class="ecard-chevron">▾</div>
+      </div>
+      <div class="ecard-body"><div class="ecard-content">
+        ${desc?`<div class="ecard-desc">${desc}</div>`:''}
+        ${renderSub(cat)}
+      </div></div>
+    </div>`;
+  });
+  document.getElementById('section-2').innerHTML=h;
+  openCards.forEach(i=>{const el=document.getElementById(`ecard-${i}`);if(el)el.classList.add('open')});
+}
+
+function renderSub(cat){
+  if(cat.wip)return`<div class="wip-msg">${t('wip')}</div>`;
+  if(!cat.items?.length)return cat.empty?`<div class="wip-msg">${t(cat.empty)}</div>`:'';
+  return cat.items.map(item=>item.items?renderGroup(item):renderItemCard(item)).join('');
+}
+function renderGroup(group){
+  return`<details class="subgroup">
+    <summary class="subgroup-summary">
+      <div>
+        <span class="subgroup-title">${tl(group.title)}</span>
+        ${group.subtitle?`<span class="subgroup-sub">${tl(group.subtitle)}</span>`:''}
+      </div>
+      <span class="subgroup-chevron">▾</span>
+    </summary>
+    <div class="subgroup-body">
+      ${(group.items||[]).map(item=>item.items?renderGroup(item):renderItemCard(item)).join('')||`<div class="wip-msg">${t('coming_soon')}</div>`}
+    </div>
+  </details>`;
+}
+function renderItemCard(item){
+  const sub=item.subtitle?tl(item.subtitle):null;
+  const lbl=item.linkLabel?tl(item.linkLabel):t('open_link');
+  return`<div class="scard">
+    <div class="scard-title">${tl(item.title)}</div>
+    ${sub?`<div class="scard-sub">${sub}</div>`:''}
+    <div class="scard-body">${tl(item.body)}</div>
+    ${item.link
+      ?`<a class="scard-link" href="${item.link}" target="_blank" rel="noopener noreferrer">${lbl}</a>`
+      :`<span class="scard-link" style="opacity:.38;cursor:default;">${t('coming_soon')}</span>`}
+  </div>`;
+}
+
+/* ── Interactions ── */
+function toggleExpand(idx){
+  const el=document.getElementById(`ecard-${idx}`);if(!el)return;
+  const open=el.classList.toggle('open');
+  open?openCards.add(idx):openCards.delete(idx);
+}
+function switchTab(idx){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>{b.classList.toggle('active',i===idx);b.setAttribute('aria-selected',i===idx)});
+  document.querySelectorAll('.section').forEach((s,i)=>s.classList.toggle('active',i===idx));
+}
+function setLang(nl){
+  lang=nl;
+  document.documentElement.setAttribute('data-lang',lang);
+  document.documentElement.lang={en:'en','zh-Hant':'zh-Hant','zh-Hans':'zh-CN'}[lang]||'zh-CN';
+  document.querySelectorAll('[data-i18n]').forEach(el=>{const v=UI[lang][el.dataset.i18n];if(v!==undefined)el.textContent=v});
+  document.querySelectorAll('.lang-btn').forEach(b=>b.classList.toggle('active',b.dataset.lang===lang));
+  renderTiancao();renderVerdant();renderStream();
+}
+
+/* ── Init ── */
+setLang('zh-Hans');
+setInterval(renderStream,60000);
+</script>
+</body>
+</html>
