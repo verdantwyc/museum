@@ -1064,7 +1064,7 @@ const T={
     'chat-gal-q':'展覽室收藏了歷年演出的節目單，如同一座充滿溫度的藝術展。要前往嗎？',
     'chat-svc-q':'服務中心的倒數計時器會精準告訴您下次活動還有多久！要前往嗎？',
     'chat-pho-q':'拍貼機在紀念品店旁邊！套上主題頭像框，製作屬於你的專屬大頭貼。要前往嗎？',
-    'chat-arc-q':'📁 檔案室目前正在整理中，即將開放！\n您要先去看看其他館區嗎？',
+    'chat-arc-q':'📁 檔案室收藏原唱與原創歌詞，現在可以進入參觀。\n要前往嗎',
     'chat-sou-q':'🏪 紀念品店收藏站子應援紀錄與紀念物料，也會顯示目前發售中的物料。要前往嗎？',
     'chat-back':'好的，請問您想做什麼呢？',
   },
@@ -1095,7 +1095,7 @@ const T={
     'chat-gal-q':'展览室收藏了历年演出的节目单，如同一座充满温度的艺术展。要前往吗？',
     'chat-svc-q':'服务中心的倒数计时器会精准告诉您下次活动还有多久！要前往吗？',
     'chat-pho-q':'拍贴机在纪念品店旁边！套上主题头像框，制作属于你的专属大头贴。要前往吗？',
-    'chat-arc-q':'📁 档案室目前正在整理中，即将开放！\n您要先去看看其他馆区吗？',
+    'chat-arc-q':'📁 档案室收藏原唱与原创歌词，现在可以进入参观。\n要前往吗',
     'chat-sou-q':'🏪 纪念品店收藏站子应援记录与纪念物料，也会显示目前发售中的物料。要前往吗？',
     'chat-back':'好的，请问您想做什么呢？',
   },
@@ -1126,7 +1126,7 @@ const T={
     'chat-gal-q':'The Gallery holds performance programs from every show — like a warm artistic exhibition. Want to visit?',
     'chat-svc-q':'The Service Desk has a countdown timer for the next event so you never miss a moment! Want to check it out?',
     'chat-pho-q':'The Photo Booth is right next to the Souvenir Shop! Create a custom avatar frame as a keepsake. Want to go?',
-    'chat-arc-q':'📁 The Archive is currently being curated and will open soon!\nShall I suggest another area for now?',
+    'chat-arc-q':'📁 The Archive preserves original songs and lyrics, and is now open.\nWould you like to visit?',
     'chat-sou-q':'🏪 The Souvenir Shop collects support records and memorabilia, including items currently on sale. Want to visit?',
     'chat-back':"Sure! What would you like to do?",
   }
@@ -1408,7 +1408,7 @@ function handleChoice(txt, ctx){
     } else if(ctx==='other'){
       const opts=T[lang]['q-other'];
       const idx=opts.indexOf(txt);
-      if(idx===0){ addRobotMsg(T[lang]['chat-arc-q']); showSugg(T[lang]['q-main'],'main'); }
+      if(idx===0) offerDest('arc', T[lang]['chat-arc-q']);
       else if(idx===1) offerDest('sou', T[lang]['chat-sou-q']);
       else{ addRobotMsg(T[lang]['chat-back']); showSugg(T[lang]['q-main'],'main'); }
     } else if(ctx==='go'){
